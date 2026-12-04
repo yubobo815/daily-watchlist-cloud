@@ -1,88 +1,92 @@
 {
   "schema_version": 1,
-  "session_date": "2026-11-25",
-  "issued_at": "2026-11-25T23:15:00Z",
-  "headline": "US stocks recover from a deep sell-off, but technology still lags",
-  "summary": "The S&P 500 closed down 0.25% at 7,182.78 after trading down more than 3% in the morning. The Nasdaq Composite finished 0.62% lower, while the Dow gained 0.33% and the Russell 2000 rose 0.71%. Seven of 11 sectors advanced. The equal-weight S&P 500 ETF gained 0.83% while SPY lost 0.29%, suggesting the recovery reached beyond the largest companies. Materials, industrials and financials finished higher, while technology and consumer discretionary lagged. The index close was flat enough to obscure how sharply both the level and the leadership changed during the session.",
+  "session_date": "2026-12-03",
+  "issued_at": "2026-12-04T00:02:00Z",
+  "headline": "US stocks recover from early losses as chips lead and yields rise",
+  "summary": "The S&P 500 recovered from an early low of 7,345.47 to close at 7,405.98, up 0.06%. The Nasdaq Composite gained 0.34%, while the Dow fell 0.20% and the Russell 2000 slipped 0.09%. The equal-weight S&P 500 ETF rose 0.15%, modestly ahead of its cap-weighted counterpart. That relative strength was encouraging, but it did not mean the rally was broad: the report logged roughly 1.4 declining stocks for each advancer. The mixed close is better read as a recovery from early pressure than as a clean breakout across the market.",
   "metrics": [
     {
       "label": "S&P 500",
-      "value": "7,182.78",
-      "detail": "−0.25% · US close"
+      "value": "7,405.98",
+      "detail": "+0.06% · US close"
     },
     {
       "label": "Nasdaq Composite",
-      "value": "23,585.80",
-      "detail": "−0.62% · US close"
+      "value": "24,773.02",
+      "detail": "+0.34% · US close"
     },
     {
       "label": "US 10-year yield",
-      "value": "About 4.85%",
-      "detail": "−6 to −7 bp · reported readings vary"
+      "value": "5.09%",
+      "detail": "+3 bp · reported end-of-day yield"
     },
     {
       "label": "Brent futures",
-      "value": "US$94.65",
-      "detail": "+3.6% · reported oil move"
+      "value": "Not reported",
+      "detail": "No verified Brent close in the source report"
     }
   ],
   "highlights": [
     {
-      "title": "A broader recovery than the index close suggests",
-      "text": "Small caps and the equal-weight index recovered more strongly than the Nasdaq. That fits a rotation away from some large technology names, but the day’s prices cannot show who sold or why. Dell and Workday recovered from earlier weakness while several large cloud names still fell. If that split persists after the holiday, it would be stronger evidence of changing leadership than a single afternoon rebound."
+      "title": "Semiconductors led the recovery",
+      "text": "The semiconductor index reclaimed 10,000, with strength in storage and parts of cybersecurity as well. The report noted that the chip-export hearing did not produce a new blanket ban that day. A reduction in immediate policy fears could help explain the rebound, but the timing is not proof of causation. Watch whether the strength extends beyond the leading groups or fades when the next policy headline arrives."
     },
     {
-      "title": "Lower Treasury yields helped, but did not settle credit concerns",
-      "text": "The ten-year yield fell despite firm inflation and growth readings cited in the report. That makes a simple story about rising long-term rates a poor fit for the sell-off. Broad investment-grade and high-yield bond ETFs rose 0.48% and 0.12%, respectively. The report also cited wider default-protection spreads for several AI issuers. Those signals can coexist: falling Treasury yields can lift bond ETFs even as investors demand more protection on specific borrowers."
+      "title": "The rates backdrop still matters",
+      "text": "The report cited lower initial jobless claims and a stronger services headline, although the services employment component contracted. The 10-year yield rose three basis points to 5.09%. A stronger headline combined with higher yields is consistent with less room for near-term easing, but softer hiring inside the services survey makes the signal less clear. Treasury yields and equity leadership after the payrolls release will help distinguish those interpretations."
     },
     {
       "title": "What would change the view",
-      "text": "Friday’s shortened US session is the first test, but thinner holiday trading can exaggerate price moves. Look for the breadth improvement to carry into Monday: continued strength in equal-weight and small-cap stocks, alongside stabilising technology shares, would support the rotation view. If breadth rolls over and broad high-yield credit weakens too, the risk would look less confined to large technology borrowers."
+      "text": "Friday’s US payrolls report is the next test. If yields rise again and the Nasdaq gives up its recovery while decliners continue to dominate, the risk would look broader than a few rate-sensitive stocks. If yields ease and participation improves across equal-weight and small-cap shares, the rebound would carry more weight. Next week’s Fed meeting is a separate catalyst; Thursday’s close alone does not settle the policy outlook."
     },
     {
-      "title": "Market sentiment: near-term hedges stayed expensive",
-      "text": "The report put nine-day implied volatility near 29.61, above spot VIX at about 28.3 and the three-month reading at 26.29. The premium for near-term protection persisted despite the afternoon rebound. Commentary about institutional hedging is useful context, but the brief has no fresh positioning tally or retail survey for the session. Neither public commentary nor trading volume establishes who bought the dip."
+      "title": "Market sentiment: hedges eased, credit held",
+      "text": "The VIX fell from an intraday high of 21.87 to 18.46. Nine-day volatility closed below spot VIX, and spot remained below the three-month measure. High-yield credit was flat and investment-grade credit edged up. Those readings are consistent with less immediate stress by the close, but they do not identify who took hedges off or establish that institutional investors increased their equity exposure."
+    },
+    {
+      "title": "Retail confidence predates the session",
+      "text": "The AAII survey through 2 December showed 42.7% bullish and 34.7% bearish, with bullishness up slightly on the previous week. It predates Thursday’s trading and is a survey of views, not a record of orders. The report found no fresh CFTC or NAAIM positioning update to corroborate the move. For this session, the late decline in volatility and the uneven breadth are more timely evidence."
     }
   ],
   "forecast": {
-    "id": "IND-2026-11-26-3D-v1",
-    "outlook": "Upside and downside have equal weight",
-    "horizon": "27 November–1 December US sessions · S&P 500 final close",
-    "evaluates_at": "2026-12-01T21:00:00Z",
-    "reference_close": 7182.78,
-    "lower_bound": 7135.4,
-    "upper_bound": 7258.77,
+    "id": "IND-2026-12-04-3D-v1",
+    "outlook": "Upside has the largest published weight, with downside close behind",
+    "horizon": "4–8 December US sessions · S&P 500 final close",
+    "evaluates_at": "2026-12-08T21:00:00Z",
+    "reference_close": 7405.98,
+    "lower_bound": 7357.13,
+    "upper_bound": 7484.33,
     "probabilities": {
       "bull": 40,
-      "base": 20,
-      "bear": 40
+      "base": 25,
+      "bear": 35
     },
-    "completed_sample": 18,
-    "method": "Original section 6.2 forecast; issue time uses the verified AM report generation timestamp in all three reported time zones. Three-method average; the report uses published five-point probabilities. Base includes both endpoints.",
-    "watch_next": "Watch whether broader participation holds through the shortened Friday session and into Monday."
+    "completed_sample": 23,
+    "method": "Original section 9.2 card with the issue time from the AM report. SHA-256 identifies the exact Drive Markdown export of the native Google Doc. Published five-point probabilities are preserved; the historical shadow estimates are not the published card.",
+    "watch_next": "Watch payrolls, Treasury yields and whether breadth improves beyond chip leaders."
   },
-  "limitations": "Reported Treasury and volatility readings vary by source or snapshot time. Issuer-level credit observations are not a measure of whole-market credit conditions. The 18 scored windows in the source ledger do not establish calibration.",
+  "limitations": "The original combines three estimates that are not independent. The 23 scored windows are a limited calibration sample. Payrolls and the Fed meeting are event risks within or near the forecast horizon. The original report does not provide a verified Brent close.",
   "sources": [
     {
-      "label": "Monthly US report and original outlook",
-      "url": "https://drive.google.com/file/d/18-nha0sS4Xi44_tzvJsuSDLkFnNF0LMN/view",
-      "modified_at": "2026-11-26T10:21:28.956Z"
+      "label": "Monthly US report and original forecast, native Google Doc",
+      "url": "https://drive.google.com/file/d/10IERU9A-fq_FptO6TZegSNLMMZLMwGhJ9Tj9ZCDZ-LY/view",
+      "modified_at": "2026-12-04T00:09:04.991Z"
     },
     {
-      "label": "NYSE holidays and trading hours · cited by the report",
-      "url": "https://www.nyse.com/markets/hours-calendars"
+      "label": "AAII Investor Sentiment Survey, cited by the report",
+      "url": "https://www.aaii.com/sentimentsurvey"
     }
   ],
   "provenance": {
     "report": {
-      "id": "18-nha0sS4Xi44_tzvJsuSDLkFnNF0LMN",
-      "modified_at": "2026-11-26T10:21:28.956Z",
-      "sha256": "1a0bdc95090380d907fe35416c23e7847420e4fd3503c09a23ff40e4748c07a0"
+      "id": "10IERU9A-fq_FptO6TZegSNLMMZLMwGhJ9Tj9ZCDZ-LY",
+      "modified_at": "2026-12-04T00:09:04.991Z",
+      "sha256": "05768b40b8ca85119881ee988b2932c0fbb63592867adc40d4fb17fe2904759e"
     },
     "forecast": {
-      "id": "18-nha0sS4Xi44_tzvJsuSDLkFnNF0LMN",
-      "modified_at": "2026-11-26T10:21:28.956Z",
-      "sha256": "1a0bdc95090380d907fe35416c23e7847420e4fd3503c09a23ff40e4748c07a0"
+      "id": "10IERU9A-fq_FptO6TZegSNLMMZLMwGhJ9Tj9ZCDZ-LY",
+      "modified_at": "2026-12-04T00:09:04.991Z",
+      "sha256": "05768b40b8ca85119881ee988b2932c0fbb63592867adc40d4fb17fe2904759e"
     }
   }
 }
