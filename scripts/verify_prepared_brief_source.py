@@ -12,7 +12,7 @@ import re
 import sys
 from zoneinfo import ZoneInfo
 
-from probe_market_brief_drive import DriveReader, FOLDER_MIME, ProbeError
+from probe_market_brief_drive import DOC_MIME, DriveReader, FOLDER_MIME, ProbeError
 from sync_market_brief_drive import exact_keys, parse_json, require, timestamp, validate_brief
 
 MONTH = re.compile(r"^\d{4}-(?:0[1-9]|1[0-2])$")
@@ -89,6 +89,37 @@ def verify_am_section_six(source, brief, filename, modified_at):
     require(int(row[1]) == count == f["completed_sample"], "Completed US sample differs.")
 
 
+def verify_am_export_section_nine(source, brief, filename, modified_at):
+    """Verify only the new card in the AM report's native Docs Markdown layout."""
+    f = brief["forecast"]
+    day = r"\d{4}-\d{2}-\d{2}"
+    publication, session = filename[1], filename[2]
+    header = unique(rf"^# 美股与 AI 每日研究报告（AM）— ({day})（美东会话：({day})）$", source)
+    require(header.groups() == (publication, session) and brief["session_date"] == session, "AM report dates do not match.")
+    front = source.split("\n## ", 1)[0]
+    require(unique(r"^- Report\\_ID: `([^`]+)`[ \t]*$", front)[1] == filename[0][:-3], "AM report ID differs.")
+    require(unique(rf"^- Covered\\_US\\_Session: `[A-Za-z]+ ({day})`[^\n]*$", front)[1] == session, "Completed US session differs.")
+    stamp = rf"{day} \d{{2}}:\d{{2}}:\d{{2}}"
+    issue = unique(rf"^- Publication\\_Timestamp: `({stamp}) AE[DS]T` \(`({stamp}) E[DS]T` / `([^`]+)`\)[ \t]*$", front)
+    issued = timestamp(issue[3])
+    require(issued == datetime.fromisoformat(issue[1]).replace(tzinfo=ZoneInfo("Australia/Melbourne")) == datetime.fromisoformat(issue[2]).replace(tzinfo=ZoneInfo("America/New_York")) and issue[1][:10] == publication and issue[2][:10] == session and issued == timestamp(brief["issued_at"]) and issued <= timestamp(modified_at), "Forecast issue time differs.")
+    section = unique(r"^## 9\\?\. 预测与验证闭环（Forecast & Verification Loop）\n([\s\S]*?)(?=^## |\Z)", source)[1]
+    card = unique(rf"^### 9\.2 新立 3 日指数预测卡：`(IND-{day}-3D-v1)`（目标会话：`({day} \d{{2}}:\d{{2}}) E[DS]T`）\n([\s\S]*?)(?=^### |\Z)", section)
+    block = unique(r"^5\. 固定格式机器可读预测卡（Machine-Readable Forecast Block）：[ \t]*\n[ \t\n]*^```[ \t]*\n([\s\S]*?)^```[ \t]*$", card[3])[1]
+    require(unique(r"^Forecast_ID: (.+)$", block)[1] == card[1] == f["id"] == f"IND-{publication}-3D-v1", "Forecast ID differs.")
+    require(unique(r"^Index: (.+)$", block)[1] == "S&P 500 (.INX)", "Forecast is not for the S&P 500.")
+    require(unique(rf"^Source_US_Session: ({day})$", block)[1] == session, "Forecast source session differs.")
+    target = unique(rf"^Target_Window: ({day} \d{{2}}:\d{{2}}) America/New_York \(([^)]+)\)$", block)
+    settled = timestamp(f["evaluates_at"])
+    require(timestamp(target[2]) == settled and settled.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d %H:%M") == target[1] == card[2], "Forecast settlement differs.")
+    for label, key in (("Reference_Close_S0", "reference_close"), ("Lower_Bound", "lower_bound"), ("Upper_Bound", "upper_bound")):
+        require(float(unique(rf"^{label}: ({NUMBER})$", block)[1]) == f[key], "Forecast reference or boundary differs.")
+    odds = unique(rf"^Published_Probabilities \(Bull/Base/Bear\): ({NUMBER})% / ({NUMBER})% / ({NUMBER})%$", block)
+    require(list(map(float, odds.groups())) == [f["probabilities"][k] for k in ("bull", "base", "bear")], "Published forecast probabilities differ.")
+    due = unique(rf"^### 9\.1 到期预测评分与深度复盘：`IND-{day}-3D-v1`（目标会话：`({day}) \d{{2}}:\d{{2}} E[DS]T`）\n([\s\S]*?)(?=^### |\Z)", section)
+    require(due[1] == session and int(unique(r"^- (\d+) 窗口累计校准账本更新：[ \t]*$", due[2])[1]) == f["completed_sample"], "Completed US sample differs.")
+
+
 def readonly_folder(reader, folder_id, parent=None):
     meta = reader.get(folder_id)
     require(meta.get("id") == folder_id and meta.get("mimeType") == FOLDER_MIME, "Expected the authorized archive folder.")
@@ -141,11 +172,16 @@ def verify(reader, root, candidate, now=None):
     require(reference["id"] == report["id"] and re.fullmatch(r"[0-9a-f]{64}", reference["sha256"] or ""), "The ready PR does not reference the latest monthly source.")
     before = reader.get(reference["id"])
     require(before.get("modifiedTime") == reference["modified_at"] and month in before.get("parents", []) and before.get("capabilities", {}).get("canEdit") is False, "The source changed or is not read-only in the authorized month.")
-    require(before.get("mimeType") in {"text/markdown", "text/plain", "application/octet-stream"}, "Expected a text report.")
-    raw = reader.get(reference["id"], media=True)
+    native = before.get("mimeType") == DOC_MIME
+    require(before.get("mimeType") in {"text/markdown", "text/plain", "application/octet-stream"} or (native and am), "Expected a supported original report.")
+    if native:
+        require(before.get("id") == reference["id"] and not before.get("trashed") and re.fullmatch(r"[1-9]\d*", before.get("version", "")), "Missing or invalid Drive document identity or version.")
+    raw = reader.export_markdown(reference["id"]) if native else reader.get(reference["id"], media=True)
     require(hashlib.sha256(raw).hexdigest() == reference["sha256"], "The original report checksum changed; re-curate before publishing.")
     source = raw.decode("utf-8").replace("**", "").replace(",", "")
-    if am and re.match(r"^# \d{4}-\d{2}-\d{2} 墨尔本早盘 / ", source):
+    if native and source.startswith("# 美股与 AI 每日研究报告（AM）— "):
+        verify_am_export_section_nine(source, brief, am, reference["modified_at"])
+    elif am and re.match(r"^# \d{4}-\d{2}-\d{2} 墨尔本早盘 / ", source):
         verify_am_section_six(source, brief, am, reference["modified_at"])
     elif am:
         verify_am(source, brief, am, reference["modified_at"])
@@ -155,6 +191,8 @@ def verify(reader, root, candidate, now=None):
     require(len(links) == 1 and links[0]["url"] == f"https://drive.google.com/file/d/{reference['id']}/view" and links[0].get("modified_at") == reference["modified_at"], "Only the original report may be linked as a private source.")
     after = reader.get(reference["id"])
     require(after.get("modifiedTime") == before.get("modifiedTime") and after.get("name") == before.get("name") == report["name"] and month in after.get("parents", []) and after.get("capabilities", {}).get("canEdit") is False, "The source changed during verification.")
+    if native:
+        require(after.get("version") == before["version"] and after.get("mimeType") == DOC_MIME and not after.get("trashed"), "The Google Doc changed during export.")
     return {"source_verified": True, "session_date": brief["session_date"], "private_content_logged": False}
 
 
