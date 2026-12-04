@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from probe_market_brief_drive import FOLDER_MIME, ProbeError
+from probe_market_brief_drive import DOC_MIME, FOLDER_MIME, ProbeError
 from verify_prepared_brief_source import newest_report, verify
 
 ROOT, MONTH, REPORT = 'root_fixture_123', 'month_fixture_123', 'report_fixture_123'
@@ -51,6 +51,49 @@ class Fixture:
 
 
 class PreparedSourceTests(unittest.TestCase):
+    def test_native_doc_export_verifies_exact_bytes_and_stable_version(self):
+        s = Fixture()
+        name = 'US_AI_Daily_2026-10-31_US-2026-10-30_v1'
+        s.metadata[REPORT].update(name=name+'.md', mimeType=DOC_MIME, version='8', trashed=False)
+        s.brief['issued_at'] = '2026-10-30T22:45:00Z'
+        s.brief['forecast']['id'] = 'IND-2026-10-31-3D-v1'
+        raw = ('# 美股与 AI 每日研究报告（AM）— 2026-10-31（美东会话：2026-10-30）\n'
+               f'- **Report\\_ID**: `{name}`  \n'
+               '- **Publication\\_Timestamp**: `2026-10-31 09:45:00 AEDT` (`2026-10-30 18:45:00 EDT` / `2026-10-30T22:45:00Z`)  \n'
+               '- **Covered\\_US\\_Session**: `Friday, 2026-10-30`（官方收盘）  \n'
+               '## 9\\. 预测与验证闭环（Forecast & Verification Loop）\n'
+               '### 9.1 到期预测评分与深度复盘：`IND-2026-10-28-3D-v1`（目标会话：`2026-10-30 16:00 EDT`）\n'
+               '- **8 窗口累计校准账本更新**：  \n'
+               '### 9.2 新立 3 日指数预测卡：`IND-2026-10-31-3D-v1`（目标会话：`2026-11-04 16:00 EST`）\n'
+               '5. **固定格式机器可读预测卡（Machine-Readable Forecast Block）**：\n\n```\n'
+               'Forecast_ID: IND-2026-10-31-3D-v1\nIndex: S&P 500 (.INX)\nSource_US_Session: 2026-10-30\n'
+               'Reference_Close_S0: 7580.07\nTarget_Window: 2026-11-04 16:00 America/New_York (2026-11-04T21:00:00Z)\n'
+               'Lower_Bound: 7480\nUpper_Bound: 7680\nPublished_Probabilities (Bull/Base/Bear): 24% / 43% / 33%\n```\n'
+               '### 9.3 活跃未到期 3 日预测卡追踪账本\n')
+        s.export_markdown = lambda key: s.raw
+        for old, new in [('', ''), ('新立', '修订'), ('24%', '25%'), ('7480', '7479'),
+                         ('8 窗口', '9 窗口'), ('18:45:00 EDT', '18:46:00 EDT'),
+                         ('Source_US_Session: 2026-10-30', 'Source_US_Session: 2026-10-29')]:
+            s.raw = (raw.replace(old, new) if old else raw).encode()
+            s.rehash()
+            for ref in s.brief['provenance'].values():
+                ref['modified_at'] = s.metadata[REPORT]['modifiedTime']
+            if old:
+                with self.subTest(old=old), self.assertRaises(ProbeError):
+                    s.verify()
+            else:
+                self.assertTrue(s.verify()['source_verified'])
+                s.export_markdown = lambda key: s.raw + b'\n'
+                with self.assertRaisesRegex(ProbeError, 'checksum'):
+                    s.verify()
+                def changed(key):
+                    s.metadata[key]['version'] = '9'
+                    return s.raw
+                s.export_markdown = changed
+                with self.assertRaisesRegex(ProbeError, 'changed during export'):
+                    s.verify()
+                s.export_markdown = lambda key: s.raw
+
     def test_am_original(self):
         s = Fixture()
         s.metadata[REPORT]['name'] = 'US_AI_Daily_2026-10-31_US-2026-10-30_v1.md'

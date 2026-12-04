@@ -25,7 +25,12 @@ automatic approval, an admin bypass, a new GitHub App or a stored PAT.
 
 Include `provenance.report` and `provenance.forecast`, each exactly
 `{id, modified_at, sha256}`. For the embedded outlook both identify the **same
-original file**, with a SHA-256 of its exact downloaded bytes. Read metadata
+original file**, with a SHA-256 of its exact downloaded bytes. For a native Google
+Doc with a canonical AM report name, hash the exact Drive `text/markdown` export
+bytes instead, and disclose that export basis in the forecast method. Re-export
+and compare the bytes after curation; the publisher checks the Doc version
+before and after each export and verifies the pinned checksum before merge.
+Read metadata
 before and after the full original read; reject changing/incomplete uploads.
 Keep private raw reports outside the repository and out of workflow artifacts
 and logs. Only the concise public JSON is committed.
@@ -44,8 +49,9 @@ cash-market session, including holidays, DST and early closes.
 
 Use the **original US outlook in section 9**, or the approved newer
 **section 4 "新美股展望" three-way paragraph layout**, or the original AM report's
-**section 3.1 NEW forecast block** or **section 6.2 New Forecast Card** with
-its verified report issue time and section 6.3 scored sample, not a revised row in section 10,
+**section 3.1 NEW forecast block**, **section 6.2 New Forecast Card** with its
+section 6.3 scored sample, or **section 9.2 machine-readable new forecast card**
+in a native Doc export with its section 9.1 scored sample, not a revised row in section 10,
 an older independent card, or an ASX outlook. Preserve probabilities, reference
 close, final-close boundaries, horizon, limitations and US completed sample.
 If no author-issued forecast ID exists, use

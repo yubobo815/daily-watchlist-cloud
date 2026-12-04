@@ -12,6 +12,7 @@ from pathlib import Path
 
 MAX_BYTES = 512 * 1024
 FOLDER_MIME = "application/vnd.google-apps.folder"
+DOC_MIME = "application/vnd.google-apps.document"
 FILE_ID = re.compile(r"^[A-Za-z0-9_-]{10,120}$")
 
 
@@ -35,9 +36,23 @@ class DriveReader:
         if not FILE_ID.fullmatch(file_id):
             raise ProbeError("Invalid Drive file identifier.")
         params = {"alt": "media"} if media else {
-            "fields": "id,name,mimeType,parents,size,modifiedTime,createdTime,trashed,capabilities(canEdit,canAddChildren)"
+            "fields": "id,name,mimeType,parents,size,modifiedTime,createdTime,trashed,version,capabilities(canEdit,canAddChildren)"
         }
         url = "https://www.googleapis.com/drive/v3/files/" + file_id + "?" + urllib.parse.urlencode(params)
+        body = self._read(url)
+        if media:
+            return body
+        try:
+            return json.loads(body)
+        except (UnicodeError, json.JSONDecodeError):
+            raise ProbeError("Drive returned invalid metadata.") from None
+
+    def export_markdown(self, file_id: str) -> bytes:
+        if not FILE_ID.fullmatch(file_id):
+            raise ProbeError("Invalid Drive file identifier.")
+        return self._read("https://www.googleapis.com/drive/v3/files/" + file_id + "/export?mimeType=text%2Fmarkdown")
+
+    def _read(self, url: str) -> bytes:
         request = urllib.request.Request(url, headers={"Authorization": "Bearer " + self.token})
         try:
             with self.opener.open(request, timeout=25) as response:
@@ -48,12 +63,7 @@ class DriveReader:
             raise ProbeError("Drive network request failed; retry the authorization probe.") from None
         if not body or len(body) > MAX_BYTES:
             raise ProbeError("Drive returned empty or oversized content; nothing was published.")
-        if media:
-            return body
-        try:
-            return json.loads(body)
-        except (UnicodeError, json.JSONDecodeError):
-            raise ProbeError("Drive returned invalid metadata.") from None
+        return body
 
     def list_children(self, folder_id: str) -> list[dict]:
         if not FILE_ID.fullmatch(folder_id):
