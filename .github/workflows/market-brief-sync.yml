@@ -53,7 +53,7 @@ jobs:
         run: node scripts/publish_prepared_market_brief.cjs inspect "$RUNNER_TEMP/brief-state.json" "$RUNNER_TEMP/brief-candidate.json"
       - id: google
         name: Obtain a short-lived read-only Google token
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GOOGLE_DRIVE_SERVICE_ACCOUNT }}
@@ -83,7 +83,7 @@ jobs:
       - id: fresh_google
         name: Renew short-lived reader token after CI
         if: steps.candidate.outputs.changed == 'true'
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GOOGLE_DRIVE_SERVICE_ACCOUNT }}
